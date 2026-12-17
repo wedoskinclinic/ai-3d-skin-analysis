@@ -1,0 +1,41 @@
+# CPU-only checks: Python test suite (synthetic data, no GPU, no weights)
+# and the viewer's typecheck, tests and build.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CPU test image
+        run: docker build -f Dockerfile.cpu -t ai-3d-skin-analysis:cpu .
+      - name: Run tests
+        run: docker run --rm ai-3d-skin-analysis:cpu tests -q -n auto --dist worksteal -p no:cacheprovider
+
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run demo:build

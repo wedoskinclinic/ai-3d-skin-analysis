@@ -1,0 +1,72 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it as below, and cite VGGTFace, VGGT
+  and Pixel3DMM, on which the reconstruction depends (see README.md).
+title: "ai-3d-skin-analysis: 2D-to-3D facial reconstruction, photo projection and skin analysis"
+type: software
+version: 0.1.0
+date-released: "2026-12-17"
+license: Apache-2.0
+authors:
+  - family-names: "Nguyễn Trần"
+    given-names: "Phong"
+    affiliation: "Wedo Research & Discovery Center, Wedo Skin Clinic"
+  - name: "Wedo Research & Discovery Center"
+url: "https://research.wedoskinclinic.com/en/skin-analysis-from-2d-photos-to-3d/"
+repository-code: "https://github.com/wedoskinclinic/ai-3d-skin-analysis"
+keywords:
+  - 3D face reconstruction
+  - multi-view
+  - skin analysis
+  - texture mapping
+  - dermatology research
+references:
+  - type: conference-paper
+    title: "VGGTFace: Topologically Consistent Facial Geometry Reconstruction in the Wild"
+    authors:
+      - family-names: Ming
+        given-names: Xin
+      - family-names: Han
+        given-names: Yuxuan
+      - family-names: Huang
+        given-names: Tianyu
+      - family-names: Xu
+        given-names: Feng
+    collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
+    volume: 40
+    issue: 10
+    start: 8080
+    end: 8088
+    year: 2026
+  - type: conference-paper
+    title: "VGGT: Visual Geometry Grounded Transformer"
+    authors:
+      - family-names: Wang
+        given-names: Jianyuan
+      - family-names: Chen
+        given-names: Minghao
+      - family-names: Karaev
+        given-names: Nikita
+      - family-names: Vedaldi
+        given-names: Andrea
+      - family-names: Rupprecht
+        given-names: Christian
+      - family-names: Novotny
+        given-names: David
+    collection-title: "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition"
+    year: 2025
+  - type: article
+    title: "Pixel3DMM: Versatile Screen-Space Priors for Single-Image 3D Face Reconstruction"
+    authors:
+      - family-names: Giebenhain
+        given-names: Simon
+      - family-names: Kirschstein
+        given-names: Tobias
+      - family-names: Rünz
+        given-names: Martin
+      - family-names: Agapito
+        given-names: Lourdes
+      - family-names: Nießner
+        given-names: Matthias
+    journal: "arXiv preprint arXiv:2505.00615"
+    year: 2025

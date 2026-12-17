@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ai3dskin viewer demo</title>
+  <style>
+    :root { color-scheme: dark; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; display: grid; grid-template-columns: 1fr 280px; height: 100vh; background: #101014; color: #e8f1ef; }
+    #stage { position: relative; min-width: 0; }
+    #panel { padding: 12px; overflow: auto; border-left: 1px solid #2a2a33; display: flex; flex-direction: column; gap: 12px; }
+    #panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; color: #9aa; }
+    button, select { font: inherit; background: #1d1d24; color: inherit; border: 1px solid #333; border-radius: 4px; padding: 4px 8px; }
+    button[aria-pressed="true"] { background: #2d5c52; border-color: #3f8070; }
+    .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    input[type=range] { width: 100%; }
+    #status { font-size: 12px; color: #9aa; }
+    #disclosure { position: absolute; left: 8px; bottom: 8px; right: 8px; font-size: 12px; padding: 6px 8px; border-radius: 4px;
+      background: rgba(16,16,20,.8); border: 1px solid #554; display: none; }
+    #note { position: absolute; left: 8px; top: 8px; font-size: 12px; color: #9aa; max-width: 60ch; }
+    code { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="note"></div>
+    <div id="disclosure" role="status"></div>
+  </div>
+  <aside id="panel">
+    <div><h2>Status</h2><div id="status">idle</div></div>
+    <div><h2>Layer</h2><select id="layer"></select></div>
+    <div><h2>Opacity <span id="opacityValue">100%</span></h2>
+      <input id="opacity" type="range" min="0" max="1" step="0.01" value="1" />
+      <small>Analysis layers only — over the natural photo.</small></div>
+    <div><h2>Pose</h2><div class="row" id="poses"></div></div>
+    <div><h2>A/B split</h2>
+      <div class="row"><button id="splitToggle" aria-pressed="false">Split</button>
+        <select id="splitB"></select></div>
+      <input id="splitX" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
+    <div><h2>Raking light</h2>
+      <div class="row"><button id="raking" aria-pressed="false">Raking light</button></div>
+      <input id="rakingAngle" type="range" min="-90" max="90" step="1" value="-76" />
+      <small>Photo layers only; analysis layers are unlit by design.</small></div>
+    <div><h2>Camera</h2><div id="camera">—</div></div>
+  </aside>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

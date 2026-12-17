@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-demo/
+# Run outputs go here for the demo, never into git: they are pictures of a
+# real person's face. See README "Running the demo".
+public/sample/
+*.tsbuildinfo

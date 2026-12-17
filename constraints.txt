@@ -1,0 +1,8 @@
+# Resolution constraints for the GPU image. Every pip install runs with `-c`
+# this file, so a package that wants a different torch/torchvision/numpy fails
+# the BUILD with a resolver error instead of silently replacing them —
+# torchvision built against another torch loses its compiled ops, and numpy 2
+# under open3d 0.18 crashes natively.
+torch==2.5.1
+torchvision==0.20.1
+numpy>=1.26,<2

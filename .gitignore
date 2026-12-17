@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+# upstream checkouts and weights (fetched by scripts/setup_upstream.sh)
+third_party/
+# run outputs and captures — never commit a face
+runs/
+out/
+captures/
+samples/*
+!samples/README.md
+node_modules/
+dist-demo/

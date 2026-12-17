@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# ==============================================================================
+# CPU image: tests, projection maths, analysis, comparison. No GPU, no model
+# weights, no upstream engine. The reconstruction itself is NOT runnable here;
+# everything after it is, given an existing reconstruction (`run --recon-dir`).
+#
+#   docker build -f Dockerfile.cpu -t ai-3d-skin-analysis:cpu .
+#   docker run --rm ai-3d-skin-analysis:cpu                      # the test suite
+#   docker run --rm --entrypoint ai3dskin ai-3d-skin-analysis:cpu compare a.ply b.ply --out /tmp/c
+# ==============================================================================
+FROM python:3.11-slim
+
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+      libgomp1 libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# CPU torch for the two torch-backed unit tests (the pytorch3d stand-in and
+# the splat torch backend); the default Linux wheel is the CUDA build.
+RUN pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+
+COPY constraints.txt pyproject.toml README.md LICENSE NOTICE THIRD_PARTY_LICENSES.md ./
+COPY ai3dskin/ ./ai3dskin/
+RUN pip install --no-cache-dir -c constraints.txt ".[dev]"
+
+COPY shims/ ./shims/
+COPY tests/ ./tests/
+
+ENV PYTHONUNBUFFERED=1 MPLBACKEND=Agg OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+ENTRYPOINT ["python", "-m", "pytest"]
+CMD ["tests", "-q", "-n", "auto", "--dist", "worksteal", "-p", "no:cacheprovider"]

@@ -1,0 +1,13 @@
+{
+  "comment": "Capture-device fixture anchors for metric scale. anchor_row_in_patch marks the reference row inside each template (bracket mount edge / cup rim-ellipse centre); separation_mm is the physical distance between those detected rows. The 200 mm separation is a device constant, confirmed by tape measurement (bracket ~10 cm -> rim ~30 cm) and checked against anthropometric plausibility: under it the inter-pupillary distance lands inside the population prior (63\u00b14 mm), whereas the earlier 169 mm reading made it implausibly small.",
+  "bracket": {
+    "template": "fixture_forehead_bracket.png",
+    "anchor_row_in_patch": 220
+  },
+  "cup": {
+    "template": "fixture_chin_rest.png",
+    "anchor_row_in_patch": 90
+  },
+  "separation_mm": 200.0,
+  "min_match_score": 0.55
+}

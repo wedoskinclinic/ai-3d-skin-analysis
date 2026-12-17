@@ -1,0 +1,11 @@
+.git
+third_party
+runs
+out
+captures
+samples
+viewer/node_modules
+viewer/dist
+viewer/dist-demo
+**/__pycache__
+**/.pytest_cache

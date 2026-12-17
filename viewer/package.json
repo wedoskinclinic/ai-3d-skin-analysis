@@ -1,0 +1,42 @@
+{
+  "name": "@wedoskinclinic/ai-3d-skin-analysis-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone three.js viewer for ai3dskin reconstructions: one mesh, many photo and analysis texture layers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/ai3dskin-viewer.js",
+  "module": "./dist/ai3dskin-viewer.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/ai3dskin-viewer.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "node --test test/*.test.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "demo": "vite --config vite.demo.config.ts",
+    "demo:build": "vite build --config vite.demo.config.ts"
+  },
+  "peerDependencies": {
+    "three": ">=0.185.0 <0.186.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.12.0",
+    "@types/three": "^0.185.4",
+    "three": "^0.185.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

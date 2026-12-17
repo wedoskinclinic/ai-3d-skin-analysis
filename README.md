@@ -1,0 +1,197 @@
+# ai-3d-skin-analysis
+
+AI 3D skin analysis from 2D photos: multi-view face reconstruction,
+skin-layer projection (pores, wrinkles, redness, pigmentation, UV) and a
+three.js viewer. Research code by Wedo Research & Discovery Center.
+
+Read the article: [English](https://research.wedoskinclinic.com/en/skin-analysis-from-2d-photos-to-3d/) ·
+[Tiếng Việt](https://research.wedoskinclinic.com/phan-tich-da-tu-anh-2d-den-3d/)
+· [Wedo Research & Discovery Center](https://research.wedoskinclinic.com/en/)
+
+> **Research software. Not a medical device; not for diagnosis.**
+> This release is for research purposes. The complete pipeline depends on the
+> VGGT-1B weights (CC-BY-NC-4.0) and on Pixel3DMM code and weights
+> (CC-BY-NC-4.0), so running it is limited to **non-commercial research** by
+> those licenses. For commercial use, contact Wedo (research@wedoclinic.com)
+> and the original model authors. See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and
+> [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+## What it does
+
+Give it a set of face images from three or more view angles, in one or
+more imaging channels — white light (required) and, optionally,
+cross-polarised, parallel-polarised, UV fluorescence and maps a device
+computed from them — from any skin-imaging device or camera rig, described by
+a small manifest ([input specification](docs/USAGE.md#input-specification)).
+It produces:
+
+- **a 3D mesh** of the face (PLY + textured GLB) with a fixed,
+  template-consistent topology, reconstructed by the published
+  [VGGTFace](https://github.com/grignarder/vggtface) engine, run unmodified;
+- **texture layers**: every input channel projected onto that one mesh
+  through per-view cameras, as 4096² UV atlases plus per-view atlases for
+  view-correct display, with a coverage map that says which texels were
+  actually photographed;
+- **skin analysis** in face zones (forehead, glabella, periorbital,
+  cheeks, nose, perioral, chin, jaw, neck): redness, brown spots, texture,
+  pores, wrinkles, pigment evenness, UV spots, porphyrin and acne, each with
+  provisional severity bands and an explicit "not measured" when the input
+  cannot support it;
+- **a quality report**: views used and dropped, texture coverage, part-IoU
+  (does the mesh's mouth land where the photo's mouth is), clay renders, scale
+  provenance, and the places not to trust;
+- **comparison** of two scans of the same person: rigid registration on the
+  least deformable anatomy and a signed distance field between them;
+- a standalone **web viewer** (`viewer/`, TypeScript + three.js) that shows
+  the mesh with every layer, pose presets, opacity, an A/B split and a raking
+  light.
+
+## Which steps use learned models
+
+Only the reconstruction and face parsing use neural networks, all of them
+third-party and run as published. Every skin-analysis layer is classical
+image analysis — filters, colour transforms, thresholds and rules — written
+for this project.
+
+| step | method | learned? |
+|---|---|---|
+| cameras + depth per view | VGGT-1B (inside VGGTFace) | **yes** — third-party |
+| per-pixel correspondence to the face template | Pixel3DMM UV network (inside VGGTFace preprocessing) | **yes** — third-party |
+| fitting the template mesh to the views | VGGTFace: COLMAP bundle adjustment + mesh optimisation | no (optimisation) |
+| face detection, 5-point landmarks (cropping, metric scale) | RetinaFace via facer | **yes** — third-party |
+| face mask, brows/eyes/nose/lips/mouth channels | FaRL face parser via facer | **yes** — third-party |
+| per-view cameras, photo projection, atlases, fill | PnP camera fit, z-buffer projection, inpainting | no |
+| our melanin / haemoglobin maps | optical-density unmixing (two-chromophore model) | no |
+| zones | geometric rectangles/bands built on the parser's part centroids | no |
+| redness, brown (per-zone scores) | mean intensity of the device's red/brown map, or of our unmixed map | no |
+| red areas | the redness field split into three severity bands by thresholds, area per band | no |
+| brown spots, pigment evenness | blob detection (Laplacian of Gaussian) on the melanin map; field statistics | no |
+| texture | local standard deviation (high-pass fallback) | no |
+| pores | band-pass filter + multi-scale LoG blobs + shape/contrast rules | no |
+| wrinkles | CLAHE + multi-scale Frangi ridge filter + hysteresis, skeleton tracing; depth from mesh geometry | no |
+| UV spots | flat-field correction + blob detection on the black-and-white high-contrast chart (`bw_texture`) | no |
+| porphyrin | HSV hue/saturation gate on the UV photo, inside detected pores | no |
+| acne | haemoglobin candidates + elevation measured on the mesh + rule table | no |
+| severity 1–5 | piecewise-linear bands on raw metrics (provisional) | no |
+| facial measurements | fixed template landmarks on the mesh | no |
+| scan comparison | rigid ICP on forehead + nasal bridge, signed distances | no |
+
+The modules in `ai3dskin/analysis/` document each method step by step.
+
+## Why
+
+A clinic photographs the same face repeatedly, often with a multi-channel
+imaging device. Each photo is a flat, angle-dependent record. Putting all of
+them on one 3D surface lets findings be located, revisited and compared over
+time on the same anatomy. The defensible use is **relative**: the same person,
+the same device and protocol, compared with their own earlier scan — not
+absolute anatomical measurement (see [LIMITATIONS](docs/LIMITATIONS.md)).
+
+This repository is the research version of the pipeline used at Wedo Skin
+Clinic. It runs the **published** reconstruction engine exactly as its authors
+ship it; everything around it — ingest, projection, zones, analysis,
+evaluation, comparison, scale, outputs and the viewer — is Wedo's own code
+under Apache-2.0.
+
+## Quickstart
+
+CPU only (tests, analysis tooling, comparison — no GPU, no weights):
+
+```bash
+docker build -f Dockerfile.cpu -t ai-3d-skin-analysis:cpu .
+docker run --rm ai-3d-skin-analysis:cpu                            # test suite
+docker run --rm --entrypoint ai3dskin -v "$PWD/captures:/data:ro" -v "$PWD/runs:/runs" \
+  ai-3d-skin-analysis:cpu dry-run /data/session-1 --out /runs/dry   # check an input folder
+```
+
+Full pipeline (NVIDIA GPU + NVIDIA Container Toolkit):
+
+```bash
+docker build -t ai-3d-skin-analysis:gpu .
+# once: download the third-party weights into a volume (prints each license)
+docker run --rm --gpus all -v ai3dskin-weights:/weights --entrypoint python \
+  ai-3d-skin-analysis:gpu -m ai3dskin.weights fetch
+# per capture
+docker run --rm --gpus all -v ai3dskin-weights:/weights \
+  -v "$PWD/captures:/data:ro" -v "$PWD/runs:/runs" \
+  ai-3d-skin-analysis:gpu run /data/session-1 --out /runs/session-1
+```
+
+Then look at it:
+
+```bash
+cd viewer && npm install
+VIEWER_SAMPLE_DIR=../runs/session-1 npm run demo
+# open http://localhost:5173/?manifest=/sample/viewer_manifest.json
+```
+
+Input layout, every command and every output file: [`docs/USAGE.md`](docs/USAGE.md).
+How it works, stage by stage: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+No sample capture is included yet — see [`samples/README.md`](samples/README.md).
+
+## Repository layout
+
+```
+ai3dskin/            Python package (CLI: `ai3dskin`)
+  upstream.py      pinned VGGTFace / Pixel3DMM, invoked unmodified
+  ingest.py        input layouts → canonical view/channel names
+  pipeline.py      the end-to-end run and its outputs
+  recon/           part channels, metric scale, texture bake, mesh topology labels
+  texturing/       projection, splat, fill, chromophore/material maps, zones
+  analysis/        concerns, lesions, severity, measurements, registration, comparison
+  eval/            part-IoU, clay renders, distance to a reference surface
+viewer/            standalone three.js viewer + Vite demo
+scripts/           setup_upstream.sh (fetch the engine at pinned commits)
+shims/pytorch3d/   one-function stand-in for pytorch3d (used only if pytorch3d is absent)
+tests/             CPU test suite, synthetic data only
+docs/              ARCHITECTURE, USAGE, LIMITATIONS
+```
+
+## License
+
+Wedo's code: [Apache-2.0](LICENSE) — see [`NOTICE`](NOTICE).
+Third-party code, models and assets keep their own licenses, several of them
+non-commercial — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+None of them is redistributed in this repository.
+
+## Citation
+
+If you use this software, please cite it (see [`CITATION.cff`](CITATION.cff))
+and the upstream work it builds on:
+
+```bibtex
+@inproceedings{ming2026vggtface,
+  title     = {VGGTFace: Topologically Consistent Facial Geometry Reconstruction in the Wild},
+  author    = {Ming, Xin and Han, Yuxuan and Huang, Tianyu and Xu, Feng},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {40}, number = {10}, pages = {8080--8088}, year = {2026}
+}
+@inproceedings{wang2025vggt,
+  title     = {VGGT: Visual Geometry Grounded Transformer},
+  author    = {Wang, Jianyuan and Chen, Minghao and Karaev, Nikita and Vedaldi, Andrea
+               and Rupprecht, Christian and Novotny, David},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  year      = {2025}
+}
+@article{giebenhain2025pixel3dmm,
+  title   = {Pixel3DMM: Versatile Screen-Space Priors for Single-Image 3D Face Reconstruction},
+  author  = {Giebenhain, Simon and Kirschstein, Tobias and R{\"u}nz, Martin
+             and Agapito, Lourdes and Nie{\ss}ner, Matthias},
+  journal = {arXiv preprint arXiv:2505.00615},
+  year    = {2025}
+}
+```
+
+The part-IoU evaluation adapts the benchmark of 3DDFA-V3
+(Wang et al., CVPR 2024, arXiv:2312.00311).
+
+## Contributing and security
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md).
+Never put a real person's photographs, meshes or analysis outputs in an
+issue, a pull request or a test.
+
+---
+
+Built at [Wedo Skin Clinic](https://wedoskinclinic.com).
