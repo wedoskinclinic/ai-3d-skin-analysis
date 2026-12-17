@@ -7,6 +7,11 @@ changes baked pixels) and `ANALYSIS_VERSION` (`ai3dskin/analysis/severity.py`,
 anything that changes analysis numbers). The package version is in
 `ai3dskin/__init__.py`.
 
+## Unreleased
+
+- `CITATION.cff`: ORCID iD of Phong Nguyễn Trần, so archived releases are linked
+  to his ORCID record.
+
 ## 0.1.1 — 2026-12-17
 
 Package 0.1.1; texture pipeline and analysis versions unchanged (1, 1).
