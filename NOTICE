@@ -14,4 +14,8 @@ are downloaded from their origins by scripts/setup_upstream.sh. See
 THIRD_PARTY_LICENSES.md for every dependency, model and asset, its license and
 its source.
 
+The photographs in docs/images/ (*.webp) show a real person's face, published
+with his consent; they are not licensed under the Apache License and may not
+be reused. The diagrams in docs/images/ (*.svg) are licensed under Apache-2.0.
+
 This software is not a medical device and is not intended for diagnosis.

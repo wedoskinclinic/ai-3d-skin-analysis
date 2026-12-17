@@ -16,6 +16,14 @@ Read the article: [English](https://research.wedoskinclinic.com/en/skin-analysis
 > and the original model authors. See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and
 > [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
+<p align="center">
+  <img src="docs/images/face-3d-three-angles.webp" width="820"
+       alt="A face reconstructed in 3D from 2D photographs, shown at three viewing angles: textured with the white-light photographs in the top row and as an untextured grey surface in the bottom row">
+</p>
+<p align="center"><sub>A face reconstructed from multi-view photographs, white-light texture (top) and
+untextured "clay" (bottom), which shows shape errors that texture can hide.
+<a href="#about-the-images">About the images</a>.</sub></p>
+
 ## What it does
 
 Give it a set of face images from three or more view angles, in one or
@@ -46,12 +54,27 @@ It produces:
   the mesh with every layer, pose presets, opacity, an A/B split and a raking
   light.
 
+<p align="center">
+  <img src="docs/images/channels-one-atlas.webp" width="820"
+       alt="Six front views of the same 3D face, each textured with a different imaging channel from one shared atlas: white light, cross-polarised, parallel-polarised, UV fluorescence, an estimated melanin map and an estimated haemoglobin map">
+</p>
+<p align="center"><sub>One mesh, one atlas, several channels: white light, cross-polarised,
+parallel-polarised, UV fluorescence, and our melanin and haemoglobin estimates
+(optical-density unmixing of the cross-polarised atlas, normalised per face).</sub></p>
+
 ## Which steps use learned models
 
 Only the reconstruction and face parsing use neural networks, all of them
 third-party and run as published. Every skin-analysis layer is classical
 image analysis — filters, colour transforms, thresholds and rules — written
 for this project.
+
+<p align="center">
+  <img src="docs/images/pipeline.svg" width="400"
+       alt="Pipeline overview in nine stages: inputs; reconstruction with VGGTFace; face detection and parsing; template labelling and scale; projection and fusion; zones; finding layers; comparison; web viewer. Only reconstruction and face detection and parsing use learned models">
+</p>
+<p align="center"><sub>Filled markers: the only stages that use learned models (all third-party,
+run as published).</sub></p>
 
 | step | method | learned? |
 |---|---|---|
@@ -86,6 +109,13 @@ them on one 3D surface lets findings be located, revisited and compared over
 time on the same anatomy. The defensible use is **relative**: the same person,
 the same device and protocol, compared with their own earlier scan — not
 absolute anatomical measurement (see [LIMITATIONS](docs/LIMITATIONS.md)).
+
+<p align="center">
+  <img src="docs/images/photos-vs-atlas.svg" width="400"
+       alt="Schematic: the same skin location falls on different pixels in two photographs taken at different visits, but has one (u, v) address in a shared UV atlas for every imaging channel and every visit">
+</p>
+<p align="center"><sub>The same skin location falls on different pixels in two photographs; on a
+fixed-topology mesh it has one (u, v) address, for every channel and every visit.</sub></p>
 
 This repository is the research version of the pipeline used at Wedo Skin
 Clinic. It runs the **published** reconstruction engine exactly as its authors
@@ -148,12 +178,24 @@ tests/             CPU test suite, synthetic data only
 docs/              ARCHITECTURE, USAGE, LIMITATIONS
 ```
 
+## About the images
+
+The photographs in `docs/images/` show the face of Nguyễn Trần Phong, co-founder
+of Wedo Skin Clinic and an author of this project, from his own scan, published
+with his consent. They were produced with the clinic's internal build of the
+pipeline (see [LIMITATIONS](docs/LIMITATIONS.md)); results from this release,
+which runs the published upstream models, may differ. The eyes were closed
+during capture, so the eye region is for display only. These photographs are
+**not** covered by the Apache-2.0 license and may not be reused; the two
+diagrams (`*.svg`) may be reused under Apache-2.0.
+
 ## License
 
 Wedo's code: [Apache-2.0](LICENSE) — see [`NOTICE`](NOTICE).
 Third-party code, models and assets keep their own licenses, several of them
 non-commercial — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
-None of them is redistributed in this repository.
+None of them is redistributed in this repository. The photographs in
+`docs/images/` are excluded from Apache-2.0 (see [About the images](#about-the-images)).
 
 ## Citation
 
