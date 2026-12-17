@@ -206,7 +206,8 @@ The recording (`demo-3d-layers.*`) is cropped from the clinic's internal app, so
 it shows that app's rendering, not the `viewer/` demo page. The eyes were closed
 during capture, so the eye region is for display only. These photographs and
 the recording are **not** covered by the Apache-2.0 license and may not be
-reused; the two diagrams (`*.svg`) may be reused under Apache-2.0.
+reused, and they are left out of the source archives (GitHub downloads,
+Zenodo); the two diagrams (`*.svg`) may be reused under Apache-2.0.
 
 ## License
 

@@ -1,0 +1,6 @@
+# Source archives (GitHub "Download ZIP" / release tarballs, and the Zenodo
+# record made from a release) leave out the photographs of a real face and the
+# screen recording: they are not Apache-2.0 and an archive is permanent. They
+# stay in the repository for the README. The SVG diagrams are kept.
+docs/images/*.webp export-ignore
+docs/images/*.mp4 export-ignore

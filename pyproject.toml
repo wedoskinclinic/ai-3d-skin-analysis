@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # The project name is defined in ai3dskin/__init__.py (PROJECT_NAME); this
 # field must mirror it (pyproject cannot import it).
 name = "ai-3d-skin-analysis"
-version = "0.1.0"
+version = "0.1.1"
 description = "AI 3D skin analysis from 2D photos: multi-view face reconstruction, skin-layer projection and a three.js viewer (research code)"
 readme = "README.md"
 license = "Apache-2.0"

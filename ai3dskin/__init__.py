@@ -8,4 +8,4 @@ pyproject.toml, viewer/package.json) spell it out.
 """
 
 PROJECT_NAME = "ai-3d-skin-analysis"
-__version__ = "0.1.0"
+__version__ = "0.1.1"

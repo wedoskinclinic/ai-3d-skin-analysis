@@ -4,9 +4,18 @@ message: >-
   and Pixel3DMM, on which the reconstruction depends (see README.md).
 title: "ai-3d-skin-analysis: 2D-to-3D facial reconstruction, photo projection and skin analysis"
 type: software
-version: 0.1.0
+version: 0.1.1
 date-released: "2026-12-17"
 license: Apache-2.0
+abstract: >-
+  Research code for AI 3D skin analysis from 2D photographs: multi-view face
+  reconstruction with the published VGGTFace engine (run unmodified), projection
+  of every imaging channel (white light, cross- and parallel-polarised, UV and
+  device maps) onto one fixed-topology mesh with a shared UV atlas, classical
+  skin-analysis layers per face zone with a quality report, comparison of two
+  scans of the same person, and a three.js viewer. Research software, not a
+  medical device; the reconstruction depends on non-commercial third-party
+  model weights.
 authors:
   - family-names: "Nguyễn Trần"
     given-names: "Phong"
