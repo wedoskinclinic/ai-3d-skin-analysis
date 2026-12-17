@@ -20,7 +20,12 @@ Package 0.1.1; texture pipeline and analysis versions unchanged (1, 1).
 - Viewer demo page: no favicon request, so a first run shows a clean console.
 - Source archives (GitHub downloads, Zenodo) leave out the face photographs
   and the recording in `docs/images/` (`.gitattributes`); the diagrams stay.
-- `CITATION.cff`: abstract, for the archived record.
+- `CITATION.cff`: abstract, the Zenodo concept DOI, and BS CKI Trần Quỳnh Trang
+  (Dr. Tracy Tran) as an author. README: DOI badge and how to cite.
+
+The first GitHub release and Zenodo record, tagged `v0.1.0`
+(10.5281/zenodo.25332466), were made from this version's code (commit
+`9b50d47`), before the DOI and the added author.
 
 ## 0.1.0 — 2026-12-17, first release
 

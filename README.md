@@ -1,5 +1,7 @@
 # ai-3d-skin-analysis
 
+[![DOI](https://zenodo.org/badge/github/1500074801.svg)](https://doi.org/10.5281/zenodo.25332465)
+
 AI 3D skin analysis from 2D photos: multi-view face reconstruction,
 skin-layer projection (pores, wrinkles, redness, pigmentation, UV) and a
 three.js viewer. Research code by Wedo Research & Discovery Center.
@@ -220,8 +222,10 @@ screen recording in `docs/images/` are excluded from Apache-2.0 (see
 
 ## Citation
 
-If you use this software, please cite it (see [`CITATION.cff`](CITATION.cff))
-and the upstream work it builds on:
+If you use this software, please cite it and the upstream work it builds on.
+Its DOI, [10.5281/zenodo.25332465](https://doi.org/10.5281/zenodo.25332465),
+covers all versions (each release also has its own DOI on Zenodo); the full
+citation is in [`CITATION.cff`](CITATION.cff). The upstream work:
 
 ```bibtex
 @inproceedings{ming2026vggtface,
