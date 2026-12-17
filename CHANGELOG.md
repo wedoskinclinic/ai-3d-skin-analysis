@@ -7,6 +7,16 @@ changes baked pixels) and `ANALYSIS_VERSION` (`ai3dskin/analysis/severity.py`,
 anything that changes analysis numbers). The package version is in
 `ai3dskin/__init__.py`.
 
+## Unreleased
+
+- `dry-run`: `staged_export` now lists every channel file the texture stage
+  will read. For a numbered export with one folder per angle it used to be
+  empty, because only top-level files were listed.
+- README: a screen recording of the analysis layers; the CPU `dry-run` command
+  runs as the calling user so its output is not owned by root; notes on what
+  `dry_run.json` reports in the CPU image.
+- Viewer demo page: no favicon request, so a first run shows a clean console.
+
 ## 0.1.0 — 2026-12-17, first release
 
 - Package 0.1.0, texture pipeline 1, analysis 1.

@@ -8,6 +8,17 @@ Read the article: [English](https://research.wedoskinclinic.com/en/skin-analysis
 [Tiếng Việt](https://research.wedoskinclinic.com/phan-tich-da-tu-anh-2d-den-3d/)
 · [Wedo Research & Discovery Center](https://research.wedoskinclinic.com/en/)
 
+<p align="center">
+  <a href="docs/images/demo-3d-layers.mp4"><img src="docs/images/demo-3d-layers.webp" width="640"
+       alt="Screen recording: a face reconstructed in 3D from photographs turns, then analysis layers are shown one after another on the same surface: pores, wrinkle lines, red areas, brown spots and UV spots"></a>
+</p>
+<p align="center"><sub>One reconstructed face, turned, then analysis layers on the same mesh: pores,
+wrinkle lines, red areas, brown spots, UV spots. Screen recording of the clinic's internal app, which
+runs the internal build of this pipeline; the app's own panels and scores are cropped out and are not
+part of this release, whose viewer library is <a href="viewer/"><code>viewer/</code></a>. Eyes were
+closed during capture, so the eye region is display-only.
+<a href="docs/images/demo-3d-layers.mp4">MP4, 27 s</a> · <a href="#about-the-images">About the images</a>.</sub></p>
+
 > **Research software. Not a medical device; not for diagnosis.**
 > This release is for research purposes. The complete pipeline depends on the
 > VGGT-1B weights (CC-BY-NC-4.0) and on Pixel3DMM code and weights
@@ -15,14 +26,6 @@ Read the article: [English](https://research.wedoskinclinic.com/en/skin-analysis
 > those licenses. For commercial use, contact Wedo (research@wedoclinic.com)
 > and the original model authors. See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and
 > [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
-
-<p align="center">
-  <img src="docs/images/face-3d-three-angles.webp" width="820"
-       alt="A face reconstructed in 3D from 2D photographs, shown at three viewing angles: textured with the white-light photographs in the top row and as an untextured grey surface in the bottom row">
-</p>
-<p align="center"><sub>A face reconstructed from multi-view photographs, white-light texture (top) and
-untextured "clay" (bottom), which shows shape errors that texture can hide.
-<a href="#about-the-images">About the images</a>.</sub></p>
 
 ## What it does
 
@@ -53,6 +56,14 @@ It produces:
 - a standalone **web viewer** (`viewer/`, TypeScript + three.js) that shows
   the mesh with every layer, pose presets, opacity, an A/B split and a raking
   light.
+
+<p align="center">
+  <img src="docs/images/face-3d-three-angles.webp" width="820"
+       alt="A face reconstructed in 3D from 2D photographs, shown at three viewing angles: textured with the white-light photographs in the top row and as an untextured grey surface in the bottom row">
+</p>
+<p align="center"><sub>A face reconstructed from multi-view photographs, white-light texture (top) and
+untextured "clay" (bottom), which shows shape errors that texture can hide.
+<a href="#about-the-images">About the images</a>.</sub></p>
 
 <p align="center">
   <img src="docs/images/channels-one-atlas.webp" width="820"
@@ -129,10 +140,16 @@ CPU only (tests, analysis tooling, comparison — no GPU, no weights):
 
 ```bash
 docker build -f Dockerfile.cpu -t ai-3d-skin-analysis:cpu .
-docker run --rm ai-3d-skin-analysis:cpu                            # test suite
-docker run --rm --entrypoint ai3dskin -v "$PWD/captures:/data:ro" -v "$PWD/runs:/runs" \
+docker run --rm ai-3d-skin-analysis:cpu         # test suite: ~880 tests, ~20 min on 2 cores
+mkdir -p runs                     # created by you, so the container can write as you
+docker run --rm --user "$(id -u):$(id -g)" --entrypoint ai3dskin \
+  -v "$PWD/captures:/data:ro" -v "$PWD/runs:/runs" \
   ai-3d-skin-analysis:cpu dry-run /data/session-1 --out /runs/dry   # check an input folder
 ```
+
+`dry-run` lists the views and channels it found in `runs/dry/dry_run.json`.
+In the CPU image `upstream_ready` is `false` by design (it has no
+reconstruction engine); check `enough_views` and the channel list.
 
 Full pipeline (NVIDIA GPU + NVIDIA Container Toolkit):
 
@@ -180,22 +197,25 @@ docs/              ARCHITECTURE, USAGE, LIMITATIONS
 
 ## About the images
 
-The photographs in `docs/images/` show the face of Nguyễn Trần Phong, co-founder
-of Wedo Skin Clinic and an author of this project, from his own scan, published
-with his consent. They were produced with the clinic's internal build of the
-pipeline (see [LIMITATIONS](docs/LIMITATIONS.md)); results from this release,
-which runs the published upstream models, may differ. The eyes were closed
-during capture, so the eye region is for display only. These photographs are
-**not** covered by the Apache-2.0 license and may not be reused; the two
-diagrams (`*.svg`) may be reused under Apache-2.0.
+The photographs and the screen recording in `docs/images/` show the face of
+Nguyễn Trần Phong, co-founder of Wedo Skin Clinic and an author of this project,
+from his own scan, published with his consent. They were produced with the
+clinic's internal build of the pipeline (see [LIMITATIONS](docs/LIMITATIONS.md));
+results from this release, which runs the published upstream models, may differ.
+The recording (`demo-3d-layers.*`) is cropped from the clinic's internal app, so
+it shows that app's rendering, not the `viewer/` demo page. The eyes were closed
+during capture, so the eye region is for display only. These photographs and
+the recording are **not** covered by the Apache-2.0 license and may not be
+reused; the two diagrams (`*.svg`) may be reused under Apache-2.0.
 
 ## License
 
 Wedo's code: [Apache-2.0](LICENSE) — see [`NOTICE`](NOTICE).
 Third-party code, models and assets keep their own licenses, several of them
 non-commercial — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
-None of them is redistributed in this repository. The photographs in
-`docs/images/` are excluded from Apache-2.0 (see [About the images](#about-the-images)).
+None of them is redistributed in this repository. The photographs and the
+screen recording in `docs/images/` are excluded from Apache-2.0 (see
+[About the images](#about-the-images)).
 
 ## Citation
 
