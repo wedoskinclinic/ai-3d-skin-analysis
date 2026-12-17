@@ -97,3 +97,48 @@ def test_generic_layout_matches_channels_by_stem(tmp_path):
     assert staged.views == 3 and staged.modalities == ["rgb", "cpl"]
     assert any("not a known channel" in n for n in staged.notes)
     assert any("cpl: 2 view(s)" in n for n in staged.notes)
+
+
+def _angle_per_directory_export(cap: Path) -> None:
+    """Numbered export, one folder per angle, device thumbnails beside each file."""
+    for seed, angle in enumerate(("left", "center", "right")):
+        _img(cap / angle / "01_white.png", seed)
+        _img(cap / angle / "02_cross.png", seed + 10)
+        _img(cap / angle / "01_white_thumb.jpg", seed + 20)
+
+
+def test_numbered_angle_per_directory(tmp_path):
+    cap = tmp_path / "cap"
+    _angle_per_directory_export(cap)
+    assert ingest.detect_layout(cap) == "numbered"
+    staged = ingest.stage(cap, tmp_path / "work")
+    assert staged.layout == "numbered" and staged.views == 3
+    assert staged.modalities == ["cpl", "rgb"]
+    # every pose gets its own mesh-input file, though all share one basename
+    assert len(list(staged.images_dir.glob("*.png"))) == 3
+
+
+def test_dry_run_lists_channel_files_inside_angle_directories(tmp_path):
+    from ai3dskin import pipeline
+
+    cap = tmp_path / "cap"
+    _angle_per_directory_export(cap)
+    plan = pipeline.dry_run(cap, tmp_path / "out")
+    assert plan["enough_views"] is True
+    # used to be [] for this layout: only top-level files were listed
+    assert plan["staged_export"] == sorted(
+        f"{angle}/{name}" for angle in ("left", "center", "right")
+        for name in ("01_white.png", "02_cross.png"))
+    assert json.loads((tmp_path / "out" / "dry_run.json").read_text()) == plan
+
+
+def test_dry_run_lists_staged_files_for_generic_layout(tmp_path):
+    from ai3dskin import pipeline
+
+    cap = tmp_path / "cap"
+    for v in ("a", "b", "c"):
+        _img(cap / "rgb" / f"{v}.jpg")
+    _img(cap / "cpl" / "a.jpg")
+    plan = pipeline.dry_run(cap, tmp_path / "out")
+    assert plan["staged_export"] == sorted(
+        ["01_rgb.png", "01_rgb (1).png", "01_rgb (2).png", "02_cpl.png"])

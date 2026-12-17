@@ -296,6 +296,7 @@ def dry_run(capture: Path, out: Path, *, layout: str = "auto") -> dict[str, Any]
     """Stage the input and check the upstream install without running any
     model. Runs anywhere — no GPU, no weights."""
     from ai3dskin import ingest, upstream
+    from ai3dskin.texturing import channelmap
 
     out = Path(out)
     work = out / "_work"
@@ -303,11 +304,17 @@ def dry_run(capture: Path, out: Path, *, layout: str = "auto") -> dict[str, Any]
         shutil.rmtree(work)
     staged = ingest.stage(Path(capture), work, layout=layout)
     problems = upstream.check_installed()
+    # Every channel file the texture stage will read, as the texture stage
+    # reads it (scan_export): a numbered export is used in place, and its
+    # angle-per-directory form keeps the files one level down.
+    export_dir = Path(staged.export_dir)
+    export = channelmap.scan_export(export_dir)
     plan = {
         "input": staged.as_dict(),
         "staged_views": sorted(p.name for p in staged.images_dir.glob("*.png")),
-        "staged_export": sorted(p.name for p in Path(staged.export_dir).iterdir()
-                                if p.is_file()),
+        "staged_export": sorted(mi.path.relative_to(export_dir).as_posix()
+                                for per_pose in export.values()
+                                for mi in per_pose.values()),
         "upstream_ready": not problems,
         "upstream_problems": problems,
         "stages": ["reconstruct (VGGTFace, GPU)", "parts", "scale", "texture",

@@ -232,8 +232,12 @@ ai3dskin dry-run session-1 --out runs/dry
 
 Stages the input exactly as `run` would, reports views, channels, ignored
 files and whether the upstream install is ready, and writes
-`runs/dry/dry_run.json`. Exit code 1 when there are fewer than 3 RGB views.
-No model is loaded.
+`runs/dry/dry_run.json`: `staged_views` are the white-light images the mesh
+is built from, `staged_export` every channel file the texture stage will read
+(paths relative to the staged folder; for a numbered export, the capture
+folder itself). The staged copies stay in `runs/dry/_work/`. Exit code 1 when
+there are fewer than 3 RGB views. No model is loaded; in the CPU image
+`upstream_ready` is always `false`.
 
 ## Running
 
