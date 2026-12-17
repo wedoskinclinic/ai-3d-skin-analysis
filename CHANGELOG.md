@@ -11,6 +11,7 @@ anything that changes analysis numbers). The package version is in
 
 - `CITATION.cff`: ORCID iD of Phong Nguyễn Trần, so archived releases are linked
   to his ORCID record.
+- README: the DOI badge shows the concept DOI (all versions), the one to cite.
 
 ## 0.1.1 — 2026-12-17
 

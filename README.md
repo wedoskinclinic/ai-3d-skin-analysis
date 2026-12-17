@@ -1,6 +1,6 @@
 # ai-3d-skin-analysis
 
-[![DOI](https://zenodo.org/badge/github/1500074801.svg)](https://doi.org/10.5281/zenodo.25332465)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25332465.svg)](https://doi.org/10.5281/zenodo.25332465)
 
 AI 3D skin analysis from 2D photos: multi-view face reconstruction,
 skin-layer projection (pores, wrinkles, redness, pigmentation, UV) and a
